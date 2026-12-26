@@ -1,0 +1,2 @@
+Chaquopy setup follows official docs: https://chaquo.com/chaquopy/doc/current/android.html
+Current plugin version pinned: 17.2.0.
