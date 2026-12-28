@@ -23,6 +23,27 @@ jobs:
       - name: Remove invalid Chaquopy dependency
         run: |
          sed -i '/com\.chaquo\.python:chaquopy-android/d' extracted/projects/aurelia/app/build.gradle.kts
+      - name: Set Java and Kotlin JVM target to 17
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("extracted/projects/aurelia/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "android {\n",
+              """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """,
+              1
+          )
+          p.write_text(s)
+          PY
 
       - uses: actions/setup-java@v4
         with:
