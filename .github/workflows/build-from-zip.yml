@@ -22,12 +22,12 @@ jobs:
           mkdir -p extracted
           unzip -q AURELIA_Trinity_Phase2_Native_Qwen_Source.zip -d extracted
           find extracted -name settings.gradle.kts -print
-          test -f extracted/projects/aurelia/settings.gradle.kts
+          test -f extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/settings.gradle.kts
       - name: Set Java and Kotlin JVM target to 17
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("extracted/projects/aurelia/app/build.gradle.kts")
+          p = Path("extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/app/build.gradle.kts")
           s = p.read_text()
           s = s.replace(
               "android {\n",
@@ -64,10 +64,10 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Build APK
-        working-directory: extracted/projects/aurelia
+        working-directory: extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia
         run: gradle :app:assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: aurelia-debug-apk
-          path: extracted/projects/aurelia/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/app/build/outputs/apk/debug/app-debug.apk
