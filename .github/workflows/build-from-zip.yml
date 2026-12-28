@@ -23,6 +23,22 @@ jobs:
           unzip -q AURELIA_Trinity_Phase2_Native_Qwen_Source.zip -d extracted
           find extracted -name settings.gradle.kts -print
           test -f extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/settings.gradle.kts
+      - name: Remove invalid Chaquopy dependency
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/app/build.gradle.kts")
+          s = p.read_text()
+          s = "\n".join(
+              line for line in s.splitlines()
+              if "com.chaquo.python:chaquopy-android" not in line
+          ) + "\n"
+          p.write_text(s)
+
+          assert "com.chaquo.python:chaquopy-android" not in s
+          print("Removed invalid manual Chaquopy dependency.")
+          PY
       - name: Set Java and Kotlin JVM target to 17
         run: |
           python3 - <<'PY'
