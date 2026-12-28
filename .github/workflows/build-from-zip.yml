@@ -18,11 +18,11 @@ jobs:
 
       - name: Extract project
         run: |
+          unzip -t AURELIA_Trinity_Phase2_Native_Qwen_Source.zip
+          mkdir -p extracted
           unzip -q AURELIA_Trinity_Phase2_Native_Qwen_Source.zip -d extracted
+          find extracted -name settings.gradle.kts -print
           test -f extracted/projects/aurelia/settings.gradle.kts
-      - name: Remove invalid Chaquopy dependency
-        run: |
-         sed -i '/com\.chaquo\.python:chaquopy-android/d' extracted/projects/aurelia/app/build.gradle.kts
       - name: Set Java and Kotlin JVM target to 17
         run: |
           python3 - <<'PY'
