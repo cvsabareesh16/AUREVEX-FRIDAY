@@ -20,6 +20,9 @@ jobs:
         run: |
           unzip -q AURELIA_Trinity_Phase2_Native_Qwen_Source.zip -d extracted
           test -f extracted/projects/aurelia/settings.gradle.kts
+      - name: Remove invalid Chaquopy dependency
+        run: |
+         sed -i '/com\.chaquo\.python:chaquopy-android/d' extracted/projects/aurelia/app/build.gradle.kts
 
       - uses: actions/setup-java@v4
         with:
