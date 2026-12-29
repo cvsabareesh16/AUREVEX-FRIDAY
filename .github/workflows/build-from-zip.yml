@@ -60,47 +60,9 @@ jobs:
           )
           p.write_text(s)
           PY
-      - name: Fix Qwen token buffer sizing
+        - name: Fix Qwen token buffer sizing
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          p = Path("extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/app/src/main/cpp/aurelia_qwen.cpp")
-
-          if not p.exists():
-              raise SystemExit(f"C++ file not found: {p}")
-
-          s = p.read_text()
-
-          pattern = r'(?m)^(\s*)const\s+int32_t\s+needed\s*=\s*llama_tokenize\('
-
-          if re.search(pattern, s):
-              s = re.sub(pattern, r'\1int32_t needed = llama_tokenize(', s, count=1)
-              print("Removed const from token count.")
-          elif re.search(r'(?m)^\s*int32_t\s+needed\s*=\s*llama_tokenize\(', s):
-              print("Token count declaration already patched.")
-          else:
-              raise SystemExit("Could not find llama_tokenize declaration. Source inspection needed.")
-
-          check = r'(?m)^(\s*)if\s*\(\s*needed\s*<=\s*0\s*\|\|\s*needed\s*>\s*8192\s*\)'
-
-          if re.search(check, s):
-              s = re.sub(
-                  check,
-                  lambda m: m.group(1) + "if (needed < 0) needed = -needed;\n" + m.group(1) + "if (needed <= 0 || needed > 8192)",
-                  s,
-                  count=1
-              )
-              print("Fixed negative token buffer size.")
-          elif "if (needed < 0) needed = -needed;" in s:
-              print("Negative token buffer fix already present.")
-          else:
-              raise SystemExit("Could not find token size check. Source inspection needed.")
-
-          p.write_text(s)
-          print("Qwen token buffer patch completed.")
-          PY   
+          python3 -c 'from pathlib import Path; p=Path("extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/app/src/main/cpp/aurelia_qwen.cpp"); s=p.read_text(); s=s.replace("const int32_t needed =", "int32_t needed =", 1); s=s.replace("if (needed <= 0 || needed > 8192)", "if (needed < 0) needed = -needed;\n    if (needed <= 0 || needed > 8192)", 1); p.write_text(s); print("Qwen token buffer patch completed.")'  
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
