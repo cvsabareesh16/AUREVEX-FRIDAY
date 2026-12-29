@@ -60,7 +60,30 @@ jobs:
           )
           p.write_text(s)
           PY
+      - name: Fix Qwen token buffer sizing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
 
+          p = Path("extracted/AURELIA_Trinity_Phase2_Native_Qwen_Source/projects/aurelia/app/src/main/cpp/aurelia_qwen.cpp")
+          s = p.read_text()
+
+          old = "const int32_t needed = llama_tokenize("
+          new = "int32_t needed = llama_tokenize("
+
+          assert old in s, "Original tokenization code not found"
+          s = s.replace(old, new, 1)
+
+          old_check = "if (needed <= 0 || needed > 8192)"
+          new_check = "if (needed < 0) needed = -needed;\n    if (needed <= 0 || needed > 8192)"
+
+          assert old_check in s, "Original token check not found"
+          s = s.replace(old_check, new_check, 1)
+
+          p.write_text(s)
+          print("Qwen token buffer fix applied.")
+          PY
+          
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
